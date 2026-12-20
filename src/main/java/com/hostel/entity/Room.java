@@ -4,7 +4,6 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import jakarta.persistence.Transient;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 
@@ -29,8 +28,6 @@ public class Room {
     private String status = STATUS_AVAILABLE;
 
     /** Not stored: filled in by the service from the count of ACTIVE residents. */
-    @Transient
-    private int currentOccupancy;
 
     public Room() {
     }
@@ -54,13 +51,5 @@ public class Room {
 
     public void setStatus(String status) {
         this.status = status;
-    }
-
-    public int getCurrentOccupancy() {
-        return currentOccupancy;
-    }
-
-    public void setCurrentOccupancy(int currentOccupancy) {
-        this.currentOccupancy = Math.max(0, Math.min(currentOccupancy, MAX_CAPACITY));
     }
 }

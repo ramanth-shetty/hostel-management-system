@@ -1,4 +1,4 @@
-package com.hostel.hostel_management;
+package com.hostel;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;

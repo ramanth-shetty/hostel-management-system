@@ -189,7 +189,6 @@ public class StudentService {
             return;
         }
         int occupancy = activeOccupancy(room.getRoomNumber());
-        room.setCurrentOccupancy(occupancy);
         room.setStatus(occupancy >= Room.MAX_CAPACITY ? Room.STATUS_FULL : Room.STATUS_AVAILABLE);
         roomRepository.save(room);
     }
