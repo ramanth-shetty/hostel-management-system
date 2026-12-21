@@ -33,7 +33,7 @@ Libraries (CDN): Tailwind (Play CDN), FontAwesome 6, Google Font **Plus Jakarta 
 
 ## 3. Layout
 
-- **Desktop (`lg`+):** fixed left sidebar (Residents with purple active-count badge, Rooms, Monthly fee with current value, H2 Console, Logout). Content area: page title, then a 12-column grid:
+- **Desktop (`lg`+):** fixed left sidebar (Residents with purple active-count badge, Rooms, Monthly fee with current value, Logout). Content area: page title, then a 12-column grid:
   - Left (4 cols): resident form card.
   - Right (8 cols): three stat cards, then the resident directory table (the table scrolls inside its card).
 - **Mobile:** sidebar becomes a horizontally scrollable top bar; the page scrolls normally; the table scrolls horizontally; a floating "Register resident" button scrolls to and focuses the form.

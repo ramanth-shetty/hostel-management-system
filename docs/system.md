@@ -10,7 +10,7 @@ A single-tenant admin dashboard for one Hostel Owner/Warden. It covers resident 
 | ------------------ | ------------------------------------------------------------------------- |
 | Language / runtime | Java 21                                                                   |
 | Framework          | Spring Boot 3.4.3 (Web, Data JPA, Validation, Security)                   |
-| Database           | H2 file DB: `jdbc:h2:file:./data/hosteldb;AUTO_SERVER=TRUE`               |
+| Database           | MySQL, configured with `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD`         |
 | Schema management  | Hibernate `ddl-auto=update`                                               |
 | Frontend           | Static HTML + vanilla JS + Tailwind (CDN) + FontAwesome (see Frontend.md) |
 
@@ -23,10 +23,13 @@ Secrets are never hard-coded. They come from a local `.env` file in the project 
 | `HOSTEL_ADMIN_USERNAME`       | Yes                 | Admin login name                                                                                                                     |
 | `HOSTEL_ADMIN_PASSWORD`       | Yes                 | Admin password (BCrypt-hashed in memory at startup)                                                                                  |
 | `HOSTEL_STANDARD_MONTHLY_FEE` | No (default `0.00`) | **Seed value only.** Used the first time the app starts. After that the fee lives in the database and is changed through the UI/API. |
+| `DB_URL`                      | Yes                 | MySQL JDBC connection URL                                                                                                            |
+| `DB_USERNAME`                 | Yes                 | MySQL account name                                                                                                                   |
+| `DB_PASSWORD`                 | Yes                 | MySQL account password                                                                                                               |
 
-The app refuses to start if the two admin variables are missing. `.env` and `data/` must never be committed.
+The app refuses to start if the required admin or database variables are missing. `.env` must never be committed. MySQL Server must be running; create the database manually or configure Connector/J to create it with an account that has permission.
 
-**Schema changes:** `ddl-auto=update` adds tables and columns but never drops or alters old ones. If the entity model changes in an incompatible way, stop the app and delete the `data/` folder (this wipes local data).
+**Schema changes:** `ddl-auto=update` creates tables and adds columns but does not drop old ones. Back up the MySQL database before making schema or data changes.
 
 ## 4. Code Layout (`com.hostel`)
 

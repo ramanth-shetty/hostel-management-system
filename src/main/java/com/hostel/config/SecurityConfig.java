@@ -64,14 +64,12 @@ public class SecurityConfig {
                 //  - CsrfCookieFilter forces Spring to actually write the cookie (Spring Security 6 delays it otherwise)
                 .csrf(csrf -> csrf
                         .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
-                        .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
-                        .ignoringRequestMatchers(antMatcher("/h2-console/**")))
+                        .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler()))
                 .addFilterAfter(new CsrfCookieFilter(), BasicAuthenticationFilter.class)
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(ant("/login", "/css/**", "/js/**", "/images/**",
                                 "/404", "/500", "/error", "/error/**"))
                         .permitAll()
-                        .requestMatchers(antMatcher("/h2-console/**")).hasRole("ADMIN")
                         .requestMatchers(ant("/api/students/**", "/api/rooms/**", "/api/payments/**",
                                 "/api/settings/**"))
                         .hasRole("ADMIN")
@@ -88,14 +86,12 @@ public class SecurityConfig {
                         .deleteCookies("JSESSIONID")
                         .permitAll())
                 .sessionManagement(session -> session
-                        .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
-                .headers(headers -> headers
-                        .frameOptions(frame -> frame.sameOrigin()));
+                        .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED));
 
         return http.build();
     }
 
-    /** Explicit Ant matchers avoid Spring Security's "MVC or not?" ambiguity when the H2 servlet is present. */
+    /** Explicit Ant matchers keep path rules independent of Spring MVC matcher configuration. */
     private static RequestMatcher[] ant(String... patterns) {
         return Arrays.stream(patterns)
                 .map(pattern -> antMatcher(pattern))

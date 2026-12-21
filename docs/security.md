@@ -13,18 +13,17 @@
 | Path                                                                               | Access        |
 | ---------------------------------------------------------------------------------- | ------------- |
 | `/login`, `/css/**`, `/js/**`, `/images/**`, `/404`, `/500`, `/error`, `/error/**` | Public        |
-| `/h2-console/**`                                                                   | `ADMIN` only  |
 | `/api/students/**`, `/api/rooms/**`, `/api/payments/**`, `/api/settings/**`        | `ADMIN` only  |
 | Everything else (including `/`, `index.html`, `app.js`)                            | Authenticated |
 
 Notes:
 
 - Unauthenticated `/api/**` calls get **HTTP 401** (not a redirect to the HTML login page). The frontend reacts by sending the user to `/login`.
-- Path rules use explicit Ant matchers. This avoids Spring Security's "MVC or not?" startup error that appears when the H2 console servlet is present.
+- Path rules use explicit Ant matchers so matching does not depend on Spring MVC path-matcher configuration.
 
 ## 3. CSRF Protection
 
-Enabled for all state-changing requests (POST, PUT, DELETE), except `/h2-console/**` (the console has its own login form).
+Enabled for all state-changing requests (POST, PUT, DELETE).
 
 How it works with the JavaScript frontend:
 
@@ -44,9 +43,9 @@ How it works with the JavaScript frontend:
 
 ## 5. Secrets and Data
 
-- Admin credentials and the fee seed come from `.env` or OS environment variables only. `.env` and `data/` are in `.gitignore`.
+- Admin credentials, MySQL connection settings, and the fee seed come from `.env` or OS environment variables only. `.env` is in `.gitignore`.
 - `.env.example` documents the variable names with placeholder values only.
-- The H2 database file lives in `./data/` and is not encrypted. Protect the machine and back up `data/` as needed.
+- Protect the MySQL server and credentials; back up the database regularly.
 
 ## 6. Error Exposure
 
@@ -57,16 +56,14 @@ How it works with the JavaScript frontend:
 ## 7. Headers and Cookies
 
 - Spring Security default headers are on (`X-Content-Type-Options`, cache control, etc.).
-- `X-Frame-Options: SAMEORIGIN` (needed for the H2 console).
 - Session cookie: `SameSite=Lax`.
-- H2 console: `web-allow-others=false` (localhost only).
 
 ## 8. Before Going to Production
 
 These are **not** done in the current local setup:
 
 1. Serve over HTTPS and set `server.servlet.session.cookie.secure=true`.
-2. Disable the H2 console (`spring.h2.console.enabled=false`) and move to a server database (PostgreSQL/MySQL).
+2. Use a dedicated MySQL account with only the permissions the application needs, and protect database connections with TLS where appropriate.
 3. Use a strong admin password; consider a login rate limit or lockout.
 4. Replace CDN scripts (Tailwind, FontAwesome) with self-hosted or SRI-pinned copies and add a Content-Security-Policy.
 5. Keep secrets in the hosting platform's secret store rather than a file.

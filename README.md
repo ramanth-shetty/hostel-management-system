@@ -14,11 +14,12 @@ A single-admin web dashboard for a hostel owner or warden. It handles resident r
 
 ## Tech Stack
 
-Java 21, Spring Boot 3.4.3 (Web, Data JPA, Validation, Security), H2 file database, vanilla JavaScript, Tailwind CSS (CDN).
+Java 21, Spring Boot 3.4.3 (Web, Data JPA, Validation, Security), MySQL, vanilla JavaScript, Tailwind CSS (CDN).
 
 ## Prerequisites
 
 - JDK 21
+- MySQL Server 8.0 or later, running locally or reachable over the network
 - Git
 
 Maven is **not** required; the included wrapper (`mvnw`) downloads it.
@@ -26,13 +27,18 @@ Maven is **not** required; the included wrapper (`mvnw`) downloads it.
 ## Setup
 
 1. Clone the repository and open the project folder.
-2. Create a `.env` file next to `pom.xml` (copy `.env.example`):
+2. Create a `.env` file next to `pom.xml` (copy `.env.example`) and set your MySQL connection details and passwords:
 
 ```
-   HOSTEL_ADMIN_USERNAME=admin
-   HOSTEL_ADMIN_PASSWORD=choose-a-strong-password
-   HOSTEL_STANDARD_MONTHLY_FEE=5000.00
+DB_URL=jdbc:mysql://localhost:3306/hostel_management?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+DB_USERNAME=root
+DB_PASSWORD=your-mysql-password
+HOSTEL_ADMIN_USERNAME=admin
+HOSTEL_ADMIN_PASSWORD=choose-a-strong-password
+HOSTEL_STANDARD_MONTHLY_FEE=5000.00
 ```
+
+Make sure MySQL Server is running. With `createDatabaseIfNotExist=true`, Connector/J creates the `hostel_management` database if it does not exist, provided the configured MySQL account has permission to create databases. Otherwise, create it yourself with `CREATE DATABASE hostel_management;` and use a MySQL account with access to it. Hibernate creates or updates the application's tables on startup.
 
 The fee value is only a first-run seed. After the first start, change it from the dashboard.
 
@@ -97,18 +103,17 @@ Full details are in [docs/System.md](docs/System.md).
 - [Security specification](docs/Security.md)
 - [Frontend specification](docs/Frontend.md)
 
-## Database and H2 Console
+## Database
 
-Data is stored in `./data/hosteldb` (created on first run, not committed). The H2 console is at `/h2-console` (admin login required). Use JDBC URL `jdbc:h2:file:./data/hosteldb;AUTO_SERVER=TRUE`, user `sa`, empty password.
-
-To reset all data, stop the app and delete the `data/` folder.
+The application connects to MySQL using `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` from `.env` or the process environment. The example URL targets a local database named `hostel_management`. The MySQL server itself must already be installed and running; the JDBC option `createDatabaseIfNotExist=true` can create the database if the configured account has permission. Hibernate's `ddl-auto=update` creates or updates the application tables when the app starts. Back up the database before making schema or data changes.
 
 ## Troubleshooting
 
 | Problem                                                 | Fix                                                                                                 |
 | ------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `Could not resolve placeholder 'HOSTEL_ADMIN_USERNAME'` | `.env` is missing or misnamed. It must be exactly `.env` (not `.env.txt`) and sit beside `pom.xml`. |
-| Errors after pulling schema changes                     | Stop the app, delete `data/`, start again.                                                          |
+| `Could not resolve placeholder 'DB_URL'` (or another env variable) | `.env` is missing or misnamed. Copy `.env.example` to exactly `.env` (not `.env.txt`) beside `pom.xml`, and fill in the required values. |
+| MySQL connection refused                                 | Confirm MySQL Server is running and `DB_URL` has the correct host and port.                         |
+| Access denied or cannot create database                  | Check `DB_USERNAME` and `DB_PASSWORD`; ensure the account has access to the database (and create-database permission if using `createDatabaseIfNotExist=true`). |
 | Page looks unstyled                                     | Tailwind and FontAwesome load from a CDN, so check your internet connection.                        |
 | 403 when saving                                         | Refresh the page (stale security token).                                                            |
 
